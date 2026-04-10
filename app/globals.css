@@ -1,0 +1,415 @@
+/* ============================================================
+   Kanana Vision Talk — Global Styles
+   iOS-inspired minimal dark design
+   ============================================================ */
+
+:root {
+  --primary:          #007AFF;
+  --primary-glow:     rgba(0, 122, 255, 0.45);
+  --danger:           #FF3B30;
+  --danger-glow:      rgba(255, 59, 48, 0.45);
+  --success:          #34C759;
+  --bg:               #000000;
+  --glass-bg:         rgba(20, 20, 22, 0.85);
+  --glass-border:     rgba(255, 255, 255, 0.12);
+  --text:             #FFFFFF;
+  --text-secondary:   rgba(255, 255, 255, 0.55);
+  --text-tertiary:    rgba(255, 255, 255, 0.30);
+  --radius-sm:        10px;
+  --radius-md:        16px;
+  --radius-lg:        24px;
+  --radius-full:      9999px;
+}
+
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  font-family:
+    -apple-system, 'SF Pro Display', 'SF Pro Text',
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--text);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App Shell ──────────────────────────────────────────── */
+.app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Camera Layer ───────────────────────────────────────── */
+.camera-wrapper {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+}
+
+.camera-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camera-video.flash {
+  animation: capture-flash 0.25s ease-out;
+}
+
+@keyframes capture-flash {
+  0%   { filter: brightness(1); }
+  40%  { filter: brightness(4) saturate(0); }
+  100% { filter: brightness(1); }
+}
+
+.camera-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #0d0d0d;
+  color: var(--text-secondary);
+  font-size: 15px;
+  padding: 24px;
+  text-align: center;
+}
+
+.camera-error-icon {
+  font-size: 48px;
+  margin-bottom: 4px;
+}
+
+/* ── Top Header Overlay ─────────────────────────────────── */
+.overlay-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: env(safe-area-inset-top, 16px) 20px 32px;
+  padding-top: max(env(safe-area-inset-top, 16px), 16px);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.75) 0%,
+    transparent 100%
+  );
+}
+
+.app-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--text);
+}
+
+.app-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+/* ── Bottom Controls Overlay ────────────────────────────── */
+.overlay-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 28px 20px;
+  padding-bottom: max(env(safe-area-inset-bottom, 28px), 28px);
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.75) 60%,
+    transparent 100%
+  );
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Glass Cards (Transcript / Result) ──────────────────── */
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.card-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.card-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Result card */
+.result-card {
+  max-height: 130px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.result-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.result-speak-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: opacity 0.15s;
+  line-height: 1;
+}
+
+.result-speak-btn:active {
+  opacity: 0.6;
+}
+
+/* Loading card */
+.loading-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ── Controls Row ───────────────────────────────────────── */
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.control-slot {
+  width: 56px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Capture button */
+.capture-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1.5px solid var(--glass-border);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.capture-btn:active:not(:disabled) {
+  transform: scale(0.93);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.capture-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.capture-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Reset button */
+.reset-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid var(--glass-border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.reset-btn:active {
+  transform: scale(0.93);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.reset-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── Mic Button ─────────────────────────────────────────── */
+.mic-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mic-btn {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 24px var(--primary-glow);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mic-btn.recording {
+  background: var(--danger);
+  box-shadow: 0 4px 28px var(--danger-glow);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+.mic-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.mic-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  animation: none;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.06); }
+}
+
+/* Recording ring */
+.mic-btn.recording::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--danger);
+  opacity: 0.4;
+  animation: ring-expand 1.2s ease-in-out infinite;
+}
+
+@keyframes ring-expand {
+  0%   { inset: -4px;  opacity: 0.5; }
+  100% { inset: -16px; opacity: 0; }
+}
+
+.mic-btn svg {
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.mic-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+
+/* ── Status Bar ─────────────────────────────────────────── */
+.status-bar {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  min-height: 16px;
+  font-weight: 400;
+}
+
+.status-bar.active {
+  color: var(--text-secondary);
+}
+
+.pulse-anim {
+  animation: text-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes text-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ── Scrollbar (result card) ────────────────────────────── */
+.result-card::-webkit-scrollbar {
+  width: 3px;
+}
+.result-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+.result-card::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
