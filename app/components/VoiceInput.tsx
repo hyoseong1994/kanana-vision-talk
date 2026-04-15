@@ -1,6 +1,11 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
+
+export interface VoiceInputHandle {
+  startRecording: () => void
+  stopRecording: () => void
+}
 
 interface VoiceInputProps {
   onTranscript: (text: string) => void
@@ -10,13 +15,13 @@ interface VoiceInputProps {
   disabled?: boolean
 }
 
-export default function VoiceInput({
+const VoiceInput = forwardRef<VoiceInputHandle, VoiceInputProps>(function VoiceInput({
   onTranscript,
   onRecordingStart,
   onRecordingStop,
   isRecording,
   disabled,
-}: VoiceInputProps) {
+}: VoiceInputProps, ref) {
   const recognitionRef  = useRef<SpeechRecognition | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioChunksRef  = useRef<Blob[]>([])
@@ -110,6 +115,9 @@ export default function VoiceInput({
     }
   }, [isRecording, onRecordingStop])
 
+  /* ── 외부 제어용 핸들 ───────────────────────────────── */
+  useImperativeHandle(ref, () => ({ startRecording, stopRecording }))
+
   /* ── 렌더 ────────────────────────────────────────────── */
   return (
     <div className="mic-section">
@@ -133,7 +141,9 @@ export default function VoiceInput({
       </span>
     </div>
   )
-}
+})
+
+export default VoiceInput
 
 function MicIcon({ isRecording }: { isRecording: boolean }) {
   return (

@@ -1,19 +1,54 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Camera, { CameraHandle } from './components/Camera'
-import VoiceInput from './components/VoiceInput'
+import VoiceInput, { VoiceInputHandle } from './components/VoiceInput'
 import Result from './components/Result'
 
 type AppState = 'idle' | 'listening' | 'capturing' | 'loading' | 'result'
 
 export default function Home() {
-  const cameraRef = useRef<CameraHandle>(null)
+  const cameraRef    = useRef<CameraHandle>(null)
+  const voiceInputRef = useRef<VoiceInputHandle>(null)
 
   const [appState,  setAppState]  = useState<AppState>('idle')
   const [transcript, setTranscript] = useState('')
   const [result,    setResult]    = useState('')
   const [isRecording, setIsRecording] = useState(false)
+
+  /* ── 앱 진입 시 TTS 안내 ─────────────────────────────── */
+  useEffect(() => {
+    if (!window.speechSynthesis) return
+    const utterance = new SpeechSynthesisUtterance(
+      '화면을 누르고 질문하면 AI가 눈이 되어 드립니다.'
+    )
+    utterance.lang = 'ko-KR'
+    utterance.rate = 0.9
+    const trySpeak = () => {
+      const voices = window.speechSynthesis.getVoices()
+      const koVoice = voices.find(v => v.lang.startsWith('ko'))
+      if (koVoice) utterance.voice = koVoice
+      window.speechSynthesis.speak(utterance)
+    }
+    if (window.speechSynthesis.getVoices().length > 0) {
+      trySpeak()
+    } else {
+      window.speechSynthesis.onvoiceschanged = trySpeak
+    }
+  }, [])
+
+  /* ── 화면 전체 탭 → 녹음 시작/종료 ─────────────────── */
+  const handleScreenPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    if (appState !== 'idle' && appState !== 'result') return
+    voiceInputRef.current?.startRecording()
+  }, [appState])
+
+  const handleScreenPointerUp = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    if (!isRecording) return
+    voiceInputRef.current?.stopRecording()
+  }, [isRecording])
 
   /* ── 공통: 이미지 캡처 + API 호출 ───────────────────── */
   const captureAndAnalyze = useCallback(async (question: string) => {
@@ -96,7 +131,11 @@ export default function Home() {
 
   /* ── 렌더 ────────────────────────────────────────────── */
   return (
-    <main className="app">
+    <main
+      className="app"
+      onPointerDown={handleScreenPointerDown}
+      onPointerUp={handleScreenPointerUp}
+    >
 
       {/* 카메라 레이어 (배경 전체) */}
       <Camera ref={cameraRef} isCapturing={appState === 'capturing'} />
@@ -138,6 +177,7 @@ export default function Home() {
 
           {/* 가운데: 마이크 (크게) */}
           <VoiceInput
+            ref={voiceInputRef}
             onTranscript={setTranscript}
             onRecordingStart={handleRecordingStart}
             onRecordingStop={handleRecordingStop}
